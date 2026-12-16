@@ -1,0 +1,31 @@
+name: Build EXE
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Chỉnh font hiển thị cho Windows
+        run: |
+          (Get-Content sudoku.py) -replace "DejaVu Sans", "Segoe UI" | Set-Content sudoku.py
+
+      - name: Đóng gói thành Sudoku.exe
+        run: |
+          pip install pyinstaller
+          pyinstaller --noconfirm --onefile --windowed --name "Sudoku" sudoku.py
+
+      - name: Xuất file tải về
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sudoku-EXE
+          path: dist/Sudoku.exe
